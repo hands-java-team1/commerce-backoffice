@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: commerce-backoffice
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/commerce_backoffice?createDatabaseIfNotExist=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: root
+    password: your_password # 본인 로컬 MySQL 비밀번호로 수정
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+    open-in-view: false
+
+server:
+  servlet:
+    session:
+      timeout: 30m
