@@ -6,10 +6,12 @@ import com.team1.commercebackoffice.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import com.teamcommercebackoffice.customer.service.CustomerService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -22,6 +24,7 @@ public class CustomerController {
     public ResponseEntity<CustomerSignupResponse> save(@Valid @RequestBody CustomerSignupRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(customerService.save(request));
     }
+
 
     // 고객 리스트 조회
     @GetMapping("/customer")
