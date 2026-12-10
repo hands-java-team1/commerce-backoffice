@@ -5,11 +5,9 @@ import com.team1.commercebackoffice.customer.enums.CustomerStatus;
 import com.team1.commercebackoffice.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -25,12 +23,12 @@ public class CustomerController {
 
     // 고객 리스트 조회
     @GetMapping("/customers")
-    public ResponseEntity<List<CustomerGetAllResponse>> findAll(@RequestParam(defaultValue = "customerName") String keyword,
+    public ResponseEntity<List<CustomerGetAllResponse>> findAll(@RequestParam(required = false) String keyword,
                                                                 @RequestParam(defaultValue="1") int page,
                                                                 @RequestParam(defaultValue = "10") int size,
                                                                 @RequestParam(defaultValue = "customerName") String sortBy,
                                                                 @RequestParam(defaultValue = "ASC") String direction,
-                                                                @RequestParam(name = "status") CustomerStatus status) {
+                                                                @RequestParam(name = "status", required = false) CustomerStatus status) {
         return ResponseEntity.status(HttpStatus.OK).body(customerService.findAll(keyword, page, size, sortBy, direction, status));
     }
 
@@ -42,13 +40,13 @@ public class CustomerController {
 
     // 고객 정보 수정
     @PutMapping("/customers/{customerId}")
-    public ResponseEntity<CustomerUpdateResponse> update(@PathVariable long customerId, @Valid @RequestBody CustomerUpdateRequest request) {
+    public ResponseEntity<CustomerUpdateResponse> update(@PathVariable Long customerId, @Valid @RequestBody CustomerUpdateRequest request) {
         return ResponseEntity.status(HttpStatus.OK).body(customerService.update(customerId, request));
     }
 
     // 고객 상태 변경
     @PutMapping("/customers/{customerId}/status")
-    public ResponseEntity<CustomerUpdateStatusResponse> updateStatus(@PathVariable long customerId, @Valid @RequestBody CustomerUpdateStatusRequest request) {
+    public ResponseEntity<CustomerUpdateStatusResponse> update(@PathVariable Long customerId, @Valid @RequestBody CustomerUpdateStatusRequest request) {
         return ResponseEntity.status(HttpStatus.OK).body(customerService.updateStatus(customerId, request));
     }
 
