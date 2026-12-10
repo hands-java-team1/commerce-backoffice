@@ -1,21 +1,16 @@
 package com.team1.commercebackoffice.customer.entity;
 
-import com.team1.commercebackoffice.BaseTimeEntity;
+import com.team1.commercebackoffice.common.entity.BaseTimeEntity;
+import com.team1.commercebackoffice.customer.enums.CustomerStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Getter
 @Table(name = "customers")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@EntityListeners(AuditingEntityListener.class)
 public class Customer extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,10 +18,20 @@ public class Customer extends BaseTimeEntity {
     private String customerName;
     private String email;
     private String phoneNumber;
-    private Enum state;
 
-    @CreatedDate
-    private LocalDateTime createdAt;
-    @LastModifiedDate
-    private LocalDateTime updatedAt;
+    @Enumerated(EnumType.STRING)
+    private CustomerStatus status;
+
+    public Customer(String customerName, String email, String phoneNumber) {
+        this.customerName = customerName;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.status = CustomerStatus.ACTIVE;
+    }
+
+    public void update(String customerName, String email, String phoneNumber) {
+        this.customerName = customerName;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+    }
 }
