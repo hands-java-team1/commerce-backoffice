@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ public class AdminService {
     private static final int MAX_PAGE_SIZE = 100;
 
     private final AdminRepository adminRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public AdminListResponse getAdmins(String keyword, AdminRole role, AdminStatus status,
@@ -113,6 +115,39 @@ public class AdminService {
         validatePending(admin);
         admin.reject(request.getRejectReason());
         return AdminResponse.from(admin);
+    }
+
+    @Transactional(readOnly = true)
+    public ProfileResponse getProfile(Long adminId) {
+        return toProfileResponse(findAdmin(adminId));
+    }
+
+    @Transactional
+    public ProfileResponse updateProfile(Long adminId, ProfileUpdateRequest request) {
+        Admin admin = findAdmin(adminId);
+        // 본인의 현재 이메일과 같으면 중복 검사를 건너뛴다.
+        if (!admin.getEmail().equals(request.getEmail())
+                && adminRepository.existsByEmail(request.getEmail())) {
+            throw new ServiceException(ErrorCode.DUPLICATE_EMAIL);
+        }
+        admin.updateInfo(request.getName(), request.getEmail(), request.getPhoneNumber());
+        return toProfileResponse(admin);
+    }
+
+    @Transactional
+    public void updatePassword(Long adminId, PasswordUpdateRequest request) {
+        Admin admin = findAdmin(adminId);
+        if (!passwordEncoder.matches(request.getCurrentPassword(), admin.getPassword())) {
+            throw new ServiceException(ErrorCode.INVALID_CURRENT_PASSWORD);
+        }
+        if (request.getCurrentPassword().equals(request.getNewPassword())) {
+            throw new ServiceException(ErrorCode.SAME_PASSWORD);
+        }
+        admin.changePassword(passwordEncoder.encode(request.getNewPassword()));
+    }
+
+    private ProfileResponse toProfileResponse(Admin admin) {
+        return new ProfileResponse(admin.getName(), admin.getEmail(), admin.getPhone());
     }
 
     private Admin findAdmin(Long adminId) {

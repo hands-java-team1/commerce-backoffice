@@ -65,6 +65,10 @@ public class Admin extends BaseEntity {
         this.phone = phone;
     }
 
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
+
     public void changeRole(AdminRole role) {
         this.role = role;
     }
