@@ -17,7 +17,10 @@ public enum ErrorCode {
     ADMIN_INACTIVE(HttpStatus.FORBIDDEN, "계정 비활성화됨"),
     ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "관리자를 찾을 수 없습니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
-    ADMIN_NOT_PENDING(HttpStatus.BAD_REQUEST, "승인대기 상태의 관리자만 처리할 수 있습니다.");
+    ADMIN_NOT_PENDING(HttpStatus.BAD_REQUEST, "승인대기 상태의 관리자만 처리할 수 있습니다."),
+
+    // 주문 관리 관련 예외
+    INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "변경할 수 없는 주문 상태입니다.");
 
     private final HttpStatus status;
     private final String message;
