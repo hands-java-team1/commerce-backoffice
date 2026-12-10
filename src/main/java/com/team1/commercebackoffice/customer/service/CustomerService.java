@@ -6,6 +6,7 @@ import com.team1.commercebackoffice.customer.enums.CustomerStatus;
 import com.team1.commercebackoffice.customer.repository.CustomerRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -29,16 +30,9 @@ public class CustomerService {
 
     // 고객 리스트 조회
     @Transactional(readOnly = true)
-    public List<CustomerGetAllResponse> findAll() {
-        List<Customer> customers = customerRepository.findAll();
-        List<CustomerGetAllResponse> dtos = new ArrayList<>();
-        for (Customer customer : customers) {
-            CustomerGetAllResponse dto = new CustomerGetAllResponse(
-                    customer.getId(), customer.getCustomerName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt()
-            );
-            dtos.add(dto);
-        }
-        return dtos;
+    public List<CustomerGetAllResponse> findAll(String keyword, int page, int size, String sortBy, String direction, CustomerStatus status) {
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(sortBy).ascending());
+        return customerRepository.findByCustomerName(keyword, pageRequest).stream().map(CustomerGetAllResponse::from).toList();
     }
 
     // 고객 상세 조회

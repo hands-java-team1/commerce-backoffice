@@ -5,6 +5,7 @@ import com.team1.commercebackoffice.customer.enums.CustomerStatus;
 import com.team1.commercebackoffice.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +25,13 @@ public class CustomerController {
 
     // 고객 리스트 조회
     @GetMapping("/customer")
-    public ResponseEntity<List<CustomerGetAllResponse>> findAll() {
-        return ResponseEntity.status(HttpStatus.OK).body(customerService.findAll());
+    public ResponseEntity<List<CustomerGetAllResponse>> findAll(@RequestParam(defaultValue = "customerName") String keyword,
+                                                                @RequestParam(defaultValue="1") int page,
+                                                                @RequestParam(defaultValue = "10") int size,
+                                                                @RequestParam(defaultValue = "customerName") String sortBy,
+                                                                @RequestParam(defaultValue = "ASC") String direction,
+                                                                @RequestParam(name = "status") CustomerStatus status) {
+        return ResponseEntity.status(HttpStatus.OK).body(customerService.findAll(keyword, page, size, sortBy, direction, status));
     }
 
     // 고객 상세 조회
