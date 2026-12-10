@@ -1,4 +1,8 @@
 package com.team1.commercebackoffice.customer.repository;
 
-public class CustomerRepository {
+import com.team1.commercebackoffice.customer.entity.Customer;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+
+public class CustomerRepository extends JpaRepository<Customer, Long> {
 }
