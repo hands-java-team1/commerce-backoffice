@@ -24,8 +24,12 @@ public class OrderController {
 
     // 주문 목록 조회
     @GetMapping("/orders")
-    public ResponseEntity<Page<OrderListResponse>> getAllOrders(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10")int size){
-        Page<OrderListResponse> orderListResponses = orderService.getAllOrders(page , size);
+    public ResponseEntity<Page<OrderListResponse>> getAllOrders(@RequestParam(defaultValue = "1") int page,
+                                                                @RequestParam(defaultValue = "10")int size,
+                                                                @RequestParam(defaultValue = "createdAt") String sortBy,
+                                                                @RequestParam(defaultValue = "desc") String direction,
+                                                                @RequestParam(required = false) String keyword){
+        Page<OrderListResponse> orderListResponses = orderService.getAllOrders(page , size, sortBy, direction, keyword);
         return ResponseEntity.status(HttpStatus.OK).body(orderListResponses);
     }
 

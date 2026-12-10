@@ -1,5 +1,6 @@
 package com.team1.commercebackoffice.order.dto;
 
+import com.team1.commercebackoffice.admin.enums.AdminRole;
 import com.team1.commercebackoffice.order.enums.OrderStatus;
 import lombok.Getter;
 
@@ -18,11 +19,10 @@ public class OrderDetailResponse {
     private final OrderStatus orderStatus;
     private final String adminName;
     private final String adminEmail;
-    // 관리자 역할 Enum 구현 후 자료형 변경
-    private final String adminRole;
+    private final AdminRole adminRole;
 
     public OrderDetailResponse(Long orderId, String orderNumber, String customerName,String customerEmail, String productName, Long orderQuantity,
-                               Long totalPrice, LocalDateTime createdAt, OrderStatus orderStatus, String adminName, String adminEmail, String adminRole) {
+                               Long totalPrice, LocalDateTime createdAt, OrderStatus orderStatus, String adminName, String adminEmail, AdminRole adminRole) {
         this.orderId = orderId;
         this.orderNumber = orderNumber;
         this.customerName = customerName;
@@ -34,7 +34,6 @@ public class OrderDetailResponse {
         this.orderStatus = orderStatus;
         this.adminName = adminName;
         this.adminEmail = adminEmail;
-        // 관리자 역할 Enum 구현 후 자료형 변경
         this.adminRole = adminRole;
     }
 }
