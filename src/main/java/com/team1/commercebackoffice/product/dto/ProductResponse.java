@@ -16,7 +16,6 @@ public class ProductResponse {
     private final ProductStatus status;
     private final LocalDateTime createdAt;
 
-    // TODO: 다대일 연관관계를 통해 등록 관리자 정보 조회
     private final String adminName;
     private final String adminEmail;
 
