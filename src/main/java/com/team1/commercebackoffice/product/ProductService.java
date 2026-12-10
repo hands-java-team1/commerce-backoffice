@@ -127,9 +127,9 @@ public class ProductService {
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ServiceException(ErrorCode.PRODUCT_NOT_FOUND));
         product.update(
-                product.getName(),
-                product.getCategory(),
-                product.getPrice()
+                request.getName(),
+                request.getCategory(),
+                request.getPrice()
         );
 
         return new ProductUpdateResponse(
