@@ -71,9 +71,11 @@ public class ProductController {
 
         // TODO: 로그인 세션을 통한 관리자 인증 연동
         // TODO: Service 상품 정보 수정 메서드 구현 및 연동
-        ProductUpdateResponse result = productService.updateProduct(productId, request);
+        // ProductUpdateResponse result = productService.updateProduct(productId, request);
 
-        return ResponseEntity.ok(result);
+        // TODO: updateProduct 미구현으로 임시 주석처리합니다. 추후 구현완료되면 merge하고 지우세요.
+        //return ResponseEntity.ok(result);
+        return null;
     }
 
 

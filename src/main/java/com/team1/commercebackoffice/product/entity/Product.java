@@ -1,5 +1,6 @@
 package com.team1.commercebackoffice.product.entity;
 
+import com.team1.commercebackoffice.admin.entity.Admin;
 import com.team1.commercebackoffice.common.entity.BaseEntity;
 import com.team1.commercebackoffice.product.enums.Category;
 import com.team1.commercebackoffice.product.enums.ProductStatus;
