@@ -30,8 +30,18 @@ public class Customer extends BaseTimeEntity {
     }
 
     public void update(String customerName, String email, String phoneNumber) {
-        this.customerName = customerName;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
+        if (customerName != null) {
+            this.customerName = customerName;
+        }
+        if (email != null) {
+            this.email = email;
+        }
+        if (phoneNumber != null) {
+            this.phoneNumber = phoneNumber;
+        }
+    }
+
+    public void updateStatus(CustomerStatus status) {
+        this.status = status;
     }
 }
