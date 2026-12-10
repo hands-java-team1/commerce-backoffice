@@ -421,3 +421,138 @@ GET http://localhost:8080/admins
         client.assert(response.status === 401);
     });
 %}
+
+### =====================================================================
+### 내 프로필 API (/admins/me) - 위 시나리오 이후 실행
+### - STEP 7~9-1 에서 수정/ACTIVE 복구된 테스트 관리자(test-{{suffix}}@example.com)로 로그인해 사용한다.
+### - 시드 계정은 변경하지 않는다.
+### =====================================================================
+
+### STEP 13-0. 테스트 관리자 로그인 - 200 (세션 쿠키 재발급)
+POST http://localhost:8080/admins/login
+Content-Type: application/json
+
+{
+  "email": "test-{{suffix}}@example.com",
+  "password": "password123"
+}
+
+> {%
+    client.test("테스트 관리자 로그인 200", function () {
+        client.assert(response.status === 200, "status=" + response.status);
+    });
+%}
+
+### STEP 13. 내 프로필 조회 - 200 (비밀번호 미노출)
+GET http://localhost:8080/admins/me
+
+> {%
+    client.test("내 프로필 조회 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.email === "test-" + client.global.get("suffix") + "@example.com");
+        client.assert(response.body.password === undefined, "password 노출 금지");
+    });
+%}
+
+### STEP 13-1. 내 프로필 수정 - 본인 현재 이메일 유지 - 200
+PUT http://localhost:8080/admins/me
+Content-Type: application/json
+
+{
+  "name": "내프로필수정",
+  "email": "test-{{suffix}}@example.com",
+  "phoneNumber": "010-7777-6666"
+}
+
+> {%
+    client.test("본인 이메일 유지 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.name === "내프로필수정");
+        client.assert(response.body.phoneNumber === "010-7777-6666");
+    });
+%}
+
+### STEP 13-E1. 내 프로필 수정 - 다른 관리자의 이메일 - 409
+PUT http://localhost:8080/admins/me
+Content-Type: application/json
+
+{
+  "name": "내프로필수정",
+  "email": "seed@example.com",
+  "phoneNumber": "010-7777-6666"
+}
+
+> {%
+    client.test("이메일 중복 409", function () {
+        client.assert(response.status === 409);
+    });
+%}
+
+### STEP 14-E1. 비밀번호 변경 - 현재 비밀번호 불일치 - 400
+PUT http://localhost:8080/admins/me/password
+Content-Type: application/json
+
+{
+  "currentPassword": "wrong-password",
+  "newPassword": "newPassword456"
+}
+
+> {%
+    client.test("현재 비밀번호 불일치 400", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+### STEP 14-E2. 비밀번호 변경 - 새 비밀번호가 현재와 동일 - 400
+PUT http://localhost:8080/admins/me/password
+Content-Type: application/json
+
+{
+  "currentPassword": "password123",
+  "newPassword": "password123"
+}
+
+> {%
+    client.test("동일 비밀번호 400", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+### STEP 14. 비밀번호 변경 성공 - 200
+PUT http://localhost:8080/admins/me/password
+Content-Type: application/json
+
+{
+  "currentPassword": "password123",
+  "newPassword": "newPassword456"
+}
+
+> {%
+    client.test("비밀번호 변경 200", function () {
+        client.assert(response.status === 200);
+    });
+%}
+
+### STEP 14-1. 로그아웃 - 204
+POST http://localhost:8080/admins/logout
+
+> {%
+    client.test("로그아웃 204", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+### STEP 14-2. 새 비밀번호로 로그인 - 200
+POST http://localhost:8080/admins/login
+Content-Type: application/json
+
+{
+  "email": "test-{{suffix}}@example.com",
+  "password": "newPassword456"
+}
+
+> {%
+    client.test("새 비밀번호 로그인 200", function () {
+        client.assert(response.status === 200);
+    });
+%}
