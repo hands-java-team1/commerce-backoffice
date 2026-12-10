@@ -50,9 +50,8 @@ public class ProductController {
             @RequestParam(required = false) Category category,
             @RequestParam(required = false) ProductStatus status
     ){
-        
-        // TODO: Service 상품 목록 조회 메서드 구현 및 연동
-        // TODO: 페이징 정보 반환을 위한 응답 타입 변경
+
+
         Page<ProductResponse> result = productService.getProducts(
                 name,
                 page,
@@ -70,13 +69,8 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody ProductUpdateRequest request){
 
-        
-        // TODO: Service 상품 정보 수정 메서드 구현 및 연동
-        // ProductUpdateResponse result = productService.updateProduct(productId, request);
-
-        // TODO: updateProduct 미구현으로 임시 주석처리합니다. 추후 구현완료되면 merge하고 지우세요.
-        //return ResponseEntity.ok(result);
-        return null;
+        ProductUpdateResponse result = productService.updateProduct(productId, request);
+        return ResponseEntity.ok(result);
     }
 
 
