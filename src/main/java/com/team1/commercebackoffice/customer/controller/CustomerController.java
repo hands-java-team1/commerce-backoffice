@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,13 +22,14 @@ public class CustomerController {
 
     // 고객 리스트 조회
     @GetMapping("/customers")
-    public ResponseEntity<List<CustomerGetAllResponse>> findAll(@RequestParam(required = false) String keyword,
-                                                                @RequestParam(defaultValue="1") int page,
-                                                                @RequestParam(defaultValue = "10") int size,
-                                                                @RequestParam(defaultValue = "customerName") String sortBy,
-                                                                @RequestParam(defaultValue = "ASC") String direction,
-                                                                @RequestParam(name = "status", required = false) CustomerStatus status) {
-        return ResponseEntity.status(HttpStatus.OK).body(customerService.findAll(keyword, page, size, sortBy, direction, status));
+    public ResponseEntity<CustomerPageResponse> findAll(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "customerName") String sortBy,
+            @RequestParam(defaultValue = "ASC") String direction,
+            @RequestParam(required = false) CustomerStatus status) {
+        return ResponseEntity.ok(customerService.findAll(keyword, page, size, sortBy, direction, status));
     }
 
     // 고객 상세 조회
