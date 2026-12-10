@@ -5,6 +5,7 @@ import com.team1.commercebackoffice.common.exception.ErrorCode;
 import com.team1.commercebackoffice.common.exception.ServiceException;
 import com.team1.commercebackoffice.customer.entity.Customer;
 import com.team1.commercebackoffice.order.enums.OrderStatus;
+import com.team1.commercebackoffice.product.entity.Product;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,7 +39,7 @@ public class Order {
     private OrderStatus status;
     private String cancelReason;
 
-    public Order(String orderNumber, Long orderQuantity, Long totalPrice, Admin admin, Customer customer) {
+    public Order(String orderNumber, Long orderQuantity, Long totalPrice, Admin admin, Customer customer, Product product) {
         this.orderNumber = orderNumber;
         this.orderQuantity = orderQuantity;
         this.totalPrice = totalPrice;
@@ -46,6 +47,7 @@ public class Order {
         this.status = OrderStatus.PREPARING;
         this.admin = admin;
         this.customer = customer;
+        this.product = product;
     }
 
     // 주문 상태는 준비중 → 배송중 → 배송완료 순서로만 변경 가능
@@ -82,4 +84,9 @@ public class Order {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name ="customer_id", nullable = false)
     private Customer customer;
+
+    // 주문한 상품 정보 참조
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name ="product_id", nullable = false)
+    private Product product;
 }
