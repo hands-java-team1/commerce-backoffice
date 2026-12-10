@@ -15,7 +15,8 @@ public class AuthWebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loginCheckInterceptor)
-                .addPathPatterns("/admins", "/admins/**")
+                .addPathPatterns("/admins", "/admins/**",
+                        "/products", "/products/**")
                 .excludePathPatterns("/admins/signup", "/admins/login", "/admins/logout");
     }
 }

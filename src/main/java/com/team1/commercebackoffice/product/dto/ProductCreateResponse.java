@@ -1,7 +1,8 @@
 package com.team1.commercebackoffice.product.dto;
 
+import com.team1.commercebackoffice.product.enums.Category;
 import com.team1.commercebackoffice.product.enums.ProductStatus;
-import jdk.jfr.Category;
+
 import lombok.Getter;
 
 import java.time.LocalDateTime;
