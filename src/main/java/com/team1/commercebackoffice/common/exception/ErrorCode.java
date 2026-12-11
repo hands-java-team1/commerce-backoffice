@@ -20,13 +20,17 @@ public enum ErrorCode {
     SAME_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호는 현재 비밀번호와 달라야 합니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     ADMIN_NOT_PENDING(HttpStatus.BAD_REQUEST, "승인대기 상태의 관리자만 처리할 수 있습니다."),
+    INVALID_SORT_FIELD(HttpStatus.BAD_REQUEST, "유효하지 않은 정렬 기준입니다."),
+
     // 주문 관리 관련 예외
     INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "변경할 수 없는 주문 상태입니다."),
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
 
     // 상품 관리 관련 예외
-    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "상품을 찾을 수 없습니다.");
+    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "상품을 찾을 수 없습니다."),
 
+    // 고객 관리 관련 예외
+    CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "고객을 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
