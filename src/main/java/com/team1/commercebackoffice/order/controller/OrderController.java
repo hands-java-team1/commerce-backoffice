@@ -1,5 +1,6 @@
 package com.team1.commercebackoffice.order.controller;
 
+import com.team1.commercebackoffice.auth.constant.SessionConst;
 import com.team1.commercebackoffice.order.dto.*;
 import com.team1.commercebackoffice.order.enums.OrderStatus;
 import com.team1.commercebackoffice.order.service.OrderService;
@@ -18,8 +19,9 @@ public class OrderController {
 
     // 주문생성
     @PostMapping("/orders")
-    public ResponseEntity<OrderCreateResponse> orderCreate(@Valid @RequestBody OrderCreateRequest request){
-        OrderCreateResponse orderCreateResponse = orderService.orderCreate(request);
+    public ResponseEntity<OrderCreateResponse> orderCreate(@Valid @RequestBody OrderCreateRequest request,
+                                                           @SessionAttribute(name = SessionConst.ADMIN_ID,required = false) Long adminId){
+        OrderCreateResponse orderCreateResponse = orderService.orderCreate(request,adminId);
         return ResponseEntity.status(HttpStatus.CREATED).body(orderCreateResponse);
     }
 
