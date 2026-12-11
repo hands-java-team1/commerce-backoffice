@@ -6,14 +6,12 @@ import com.team1.commercebackoffice.customer.enums.CustomerStatus;
 import com.team1.commercebackoffice.customer.repository.CustomerRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -28,11 +26,20 @@ public class CustomerService {
         return new CustomerSignupResponse(savedCustomer.getId(), savedCustomer.getCustomerName(), savedCustomer.getEmail(), savedCustomer.getPhoneNumber(), savedCustomer.getStatus(), savedCustomer.getCreatedAt());
     }
 
+    private static final Set<String> SORT_FIELDS = Set.of("customerName", "email", "createdAt");
+
     // 고객 리스트 조회
     @Transactional(readOnly = true)
-    public List<CustomerGetAllResponse> findAll(String keyword, int page, int size, String sortBy, String direction, CustomerStatus status) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(sortBy).ascending());
-        return customerRepository.findByCustomerName(keyword, pageRequest).stream().map(CustomerGetAllResponse::from).toList();
+    public CustomerPageResponse findAll(String keyword, int page, int size, String sortBy,
+                                        String direction, CustomerStatus status) {
+        if (!SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException("지원하지 않는 정렬 기준입니다: " + sortBy);
+        }
+
+        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+        PageRequest pageRequest = PageRequest.of(page - 1, size, sort);
+
+        return CustomerPageResponse.from(customerRepository.search(keyword, status, pageRequest));
     }
 
     // 고객 상세 조회
