@@ -1,6 +1,7 @@
 package com.team1.commercebackoffice.order.controller;
 
 import com.team1.commercebackoffice.order.dto.*;
+import com.team1.commercebackoffice.order.enums.OrderStatus;
 import com.team1.commercebackoffice.order.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +29,9 @@ public class OrderController {
                                                                 @RequestParam(defaultValue = "10")int size,
                                                                 @RequestParam(defaultValue = "createdAt") String sortBy,
                                                                 @RequestParam(defaultValue = "desc") String direction,
-                                                                @RequestParam(required = false) String keyword){
-        Page<OrderListResponse> orderListResponses = orderService.getAllOrders(page , size, sortBy, direction, keyword);
+                                                                @RequestParam(required = false) String keyword,
+                                                                @RequestParam(required = false) OrderStatus status){
+        Page<OrderListResponse> orderListResponses = orderService.getAllOrders(page , size, sortBy, direction, keyword , status);
         return ResponseEntity.status(HttpStatus.OK).body(orderListResponses);
     }
 
