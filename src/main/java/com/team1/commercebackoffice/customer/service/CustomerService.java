@@ -1,5 +1,7 @@
 package com.team1.commercebackoffice.customer.service;
 
+import com.team1.commercebackoffice.common.exception.ErrorCode;
+import com.team1.commercebackoffice.common.exception.ServiceException;
 import com.team1.commercebackoffice.customer.dto.*;
 import com.team1.commercebackoffice.customer.entity.Customer;
 import com.team1.commercebackoffice.customer.enums.CustomerStatus;
@@ -33,7 +35,7 @@ public class CustomerService {
     public CustomerPageResponse findAll(String keyword, int page, int size, String sortBy,
                                         String direction, CustomerStatus status) {
         if (!SORT_FIELDS.contains(sortBy)) {
-            throw new IllegalArgumentException("지원하지 않는 정렬 기준입니다: " + sortBy);
+            throw new ServiceException(ErrorCode.INVALID_SORT_FIELD);
         }
 
         Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
@@ -46,7 +48,7 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public CustomerGetOneResponse findOne(Long customerId) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 고객입니다.")
+                () -> new ServiceException(ErrorCode.CUSTOMER_NOT_FOUND)
         );
         return new CustomerGetOneResponse(customer.getCustomerName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt());
     }
@@ -55,7 +57,7 @@ public class CustomerService {
     @Transactional
     public CustomerUpdateResponse update(long customerId, CustomerUpdateRequest request) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 고객입니다.")
+                () -> new ServiceException(ErrorCode.CUSTOMER_NOT_FOUND)
         );
         customer.update(request.getCustomerName(), request.getEmail(), request.getPhoneNumber());
         customerRepository.flush();
@@ -66,7 +68,7 @@ public class CustomerService {
     @Transactional
     public CustomerUpdateStatusResponse updateStatus(long customerId, CustomerUpdateStatusRequest request) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 고객입니다.")
+                () -> new ServiceException(ErrorCode.CUSTOMER_NOT_FOUND)
         );
         customer.updateStatus(request.getStatus());
         customerRepository.flush();
@@ -77,7 +79,7 @@ public class CustomerService {
     @Transactional
     public void delete(long customerId) {
         customerRepository.findById(customerId).orElseThrow(
-                () -> new IllegalArgumentException("존재하지 않는 고객입니다.")
+                () -> new ServiceException(ErrorCode.CUSTOMER_NOT_FOUND)
         );
         customerRepository.deleteById(customerId);
     }
