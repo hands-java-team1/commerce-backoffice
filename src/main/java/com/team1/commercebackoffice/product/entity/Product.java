@@ -35,7 +35,7 @@ public class Product extends BaseEntity {
     @Column(nullable = false)
     private ProductStatus status;
 
-    // TODO: 관리자 담당 코드 병합 후 Admin 연관관계 확인
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id", nullable = false)
     private Admin admin;
@@ -69,10 +69,10 @@ public class Product extends BaseEntity {
     public void updateStock(Integer stock) {
 
         this.stock = stock;
-        updateStatusByStock();
+        updateStatusStock();
     }
 
-    private void updateStatusByStock() {
+    private void updateStatusStock() {
 
         // 단종 상품은 재고 변경과 관계없이 기존 상태 유지
         if (this.status == ProductStatus.DISCONTINUED) {
