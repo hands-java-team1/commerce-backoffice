@@ -41,13 +41,13 @@ public class OrderService {
         Customer customer = customerRepository.findById(request.getCustomerId()).orElseThrow(() -> new ServiceException(ErrorCode.CUSTOMER_NOT_FOUND));
         Product product = productRepository.findById(request.getProductId()).orElseThrow(() -> new ServiceException(ErrorCode.PRODUCT_NOT_FOUND));
         if(product.getStatus() == ProductStatus.SOLD_OUT ){
-            throw new ServiceException(ErrorCode.INVALID_REQUEST); // 임시작성 공통에러 추가해주시면 변경하겠습니다.
+            throw new ServiceException(ErrorCode.PRODUCT_SOLD_OUT);
         }
         if(product.getStock() < request.getOrderQuantity()){
-            throw new ServiceException(ErrorCode.INVALID_REQUEST); // 임시작성 공통에러 추가해주시면 변경하겠습니다.
+            throw new ServiceException(ErrorCode.INSUFFICIENT_STOCK);
         }
         if(product.getStatus() == ProductStatus.DISCONTINUED){
-            throw new ServiceException(ErrorCode.INVALID_REQUEST);// 임시작성 공통에러 추가해주시면 변경하겠습니다.
+            throw new ServiceException(ErrorCode.PRODUCT_DISCONTINUED);
         }
 
         String orderNumber = UUID.randomUUID().toString();
