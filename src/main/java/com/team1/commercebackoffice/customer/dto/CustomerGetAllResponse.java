@@ -16,11 +16,11 @@ public class CustomerGetAllResponse {
     private final String phoneNumber;
     private final CustomerStatus status;
     private final LocalDateTime createdAt;
-    private final LocalDateTime updatedAt;
 
     public static CustomerGetAllResponse from(Customer customer) {
         return new CustomerGetAllResponse(
-                customer.getId(), customer.getCustomerName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt()
+                customer.getId(), customer.getCustomerName(), customer.getEmail(),
+                customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt()
         );
     }
 }
