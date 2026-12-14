@@ -16,9 +16,9 @@ public class CustomerPageResponse {
     private final long totalElements;
     private final int totalPages;
 
-    public static CustomerPageResponse from(Page<Customer> result) {
+    public static CustomerPageResponse from(List<CustomerGetAllResponse> customers, Page<Customer> result) {
         return new CustomerPageResponse(
-                result.getContent().stream().map(CustomerGetAllResponse::from).toList(),
+                customers,
                 result.getNumber() + 1,
                 result.getSize(),
                 result.getTotalElements(),
