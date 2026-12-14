@@ -1,6 +1,8 @@
 package com.team1.commercebackoffice.order.controller;
 
+import com.team1.commercebackoffice.auth.constant.SessionConst;
 import com.team1.commercebackoffice.order.dto.*;
+import com.team1.commercebackoffice.order.enums.OrderStatus;
 import com.team1.commercebackoffice.order.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,8 +19,9 @@ public class OrderController {
 
     // 주문생성
     @PostMapping("/orders")
-    public ResponseEntity<OrderCreateResponse> orderCreate(@Valid @RequestBody OrderCreateRequest request){
-        OrderCreateResponse orderCreateResponse = orderService.orderCreate(request);
+    public ResponseEntity<OrderCreateResponse> orderCreate(@Valid @RequestBody OrderCreateRequest request,
+                                                           @SessionAttribute(name = SessionConst.ADMIN_ID,required = false) Long adminId){
+        OrderCreateResponse orderCreateResponse = orderService.orderCreate(request,adminId);
         return ResponseEntity.status(HttpStatus.CREATED).body(orderCreateResponse);
     }
 
@@ -28,8 +31,9 @@ public class OrderController {
                                                                 @RequestParam(defaultValue = "10")int size,
                                                                 @RequestParam(defaultValue = "createdAt") String sortBy,
                                                                 @RequestParam(defaultValue = "desc") String direction,
-                                                                @RequestParam(required = false) String keyword){
-        Page<OrderListResponse> orderListResponses = orderService.getAllOrders(page , size, sortBy, direction, keyword);
+                                                                @RequestParam(required = false) String keyword,
+                                                                @RequestParam(required = false) OrderStatus status){
+        Page<OrderListResponse> orderListResponses = orderService.getAllOrders(page , size, sortBy, direction, keyword , status);
         return ResponseEntity.status(HttpStatus.OK).body(orderListResponses);
     }
 
