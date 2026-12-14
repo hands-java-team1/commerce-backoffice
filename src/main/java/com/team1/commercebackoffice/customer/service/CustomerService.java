@@ -74,7 +74,18 @@ public class CustomerService {
         Customer customer = customerRepository.findById(customerId).orElseThrow(
                 () -> new ServiceException(ErrorCode.CUSTOMER_NOT_FOUND)
         );
-        return new CustomerGetOneResponse(customer.getCustomerName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt());
+
+        // 도전과제: 고객 조회 데이터 확장(주문 기반 집계 정보)
+        List<Order> orders = orderRepository.findAllByCustomer(customer);
+        long totalPrice =0;
+        long totalOrders =0;
+        for(Order order : orders) {
+            totalPrice += order.getTotalPrice();
+            if(order.getStatus() != OrderStatus.CANCELLED) {
+                totalOrders++;
+            }
+        }
+        return new CustomerGetOneResponse(customer.getCustomerName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), totalOrders, totalPrice);
     }
 
     // 고객 정보 수정
