@@ -17,10 +17,14 @@ public class CustomerGetAllResponse {
     private final CustomerStatus status;
     private final LocalDateTime createdAt;
 
-    public static CustomerGetAllResponse from(Customer customer) {
+    // 도전과제: 고객 조회 데이터 확장(주문 기반 집계 정보)
+    private final Long totalOrders;
+    private final Long totalPrice;
+
+    public static CustomerGetAllResponse from(Customer customer, Long totalOrders, Long totalPrice) {
         return new CustomerGetAllResponse(
                 customer.getId(), customer.getCustomerName(), customer.getEmail(),
-                customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt()
+                customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), totalOrders, totalPrice
         );
     }
 }
