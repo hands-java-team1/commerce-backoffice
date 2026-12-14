@@ -15,7 +15,4 @@ public class CustomerGetOneResponse {
     private final CustomerStatus status;
     private final LocalDateTime createdAt;
 
-    // 도전과제: 고객 조회 데이터 확장(주문 기반 집계 정보)
-    private final Long totalOrders;
-    private final Long totalPrice;
 }
