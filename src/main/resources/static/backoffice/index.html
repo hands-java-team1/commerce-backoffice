@@ -1,7 +1,98 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commerce Back Office</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
-<body>
-<section id="auth" class="auth"><div class="auth-brand"><div class="brand"><span class="logo">C</span> COMMERCE <small>BACK OFFICE</small></div><div><div class="eyebrow">OPERATIONS WORKSPACE</div><h1>일상의 운영을<br>더 간결하게.</h1><p>고객, 상품, 주문을 한 곳에서 관리하는<br>Commerce Back Office.</p></div><small>TEAM 01 · ADMIN CONSOLE</small></div><main class="auth-main"><div class="auth-card"><div class="eyebrow">ADMIN ACCESS</div><h2 id="auth-title">관리자 로그인</h2><p id="auth-sub">관리자 계정으로 업무를 시작하세요.</p><form id="auth-form"></form><p class="auth-switch" id="auth-switch"></p><div class="auth-error" id="auth-error" role="alert" hidden></div><small class="muted">실제 Spring Boot API와 연결됩니다.</small></div></main></section>
-<div id="app" class="app" hidden><aside class="sidebar"><div class="brand"><span class="logo">C</span><span>Commerce<small>BACK OFFICE</small></span></div><div class="nav-label">WORKSPACE</div><nav id="nav"></nav><div class="sidebar-foot"><span class="live-dot"></span> Spring Boot · API 연결<span class="version">TEAM 01 / DEMO</span></div></aside><main class="workspace"><header class="topbar"><div><button id="menu-toggle" class="icon-btn mobile" aria-label="메뉴 열기">☰</button><span class="muted">워크스페이스</span><span class="crumb"> / </span><strong id="crumb">대시보드</strong></div><div class="user-area"><span class="avatar" id="avatar">A</span><div class="user-text"><strong id="user-name">관리자</strong><small id="user-role"></small></div><button id="logout" class="btn ghost">로그아웃</button></div></header><div id="main" class="content" aria-live="polite"></div></main></div>
-<dialog id="dialog"><div class="dialog-head"><div><div class="eyebrow">COMMERCE BACK OFFICE</div><h2 id="dialog-title"></h2></div><button type="button" id="close-dialog" class="icon-btn" aria-label="닫기">×</button></div><div id="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>
-</body></html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Commerce Back Office</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%232557bc%22/%3E%3Ctext x=%2220%22 y=%2229%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-size=%2225%22 font-weight=%22bold%22%3EC%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <section id="auth" class="auth">
+      <div class="auth-brand">
+        <div class="brand">
+          <span class="logo">C</span> COMMERCE <small>BACK OFFICE</small>
+        </div>
+        <div>
+          <div class="eyebrow">OPERATIONS WORKSPACE</div>
+          <h1>일상의 운영을<br />더 간결하게.</h1>
+          <p>
+            고객, 상품, 주문을 한 곳에서 관리하는<br />Commerce Back Office.
+          </p>
+        </div>
+        <small>TEAM 01 · ADMIN CONSOLE</small>
+      </div>
+      <main class="auth-main">
+        <div class="auth-card">
+          <div class="eyebrow">ADMIN ACCESS</div>
+          <h2 id="auth-title">관리자 로그인</h2>
+          <p id="auth-sub">관리자 계정으로 업무를 시작하세요.</p>
+          <form id="auth-form"></form>
+          <p class="auth-switch" id="auth-switch"></p>
+          <div class="auth-error" id="auth-error" role="alert" hidden></div>
+          <small class="muted">실제 Spring Boot API와 연결됩니다.</small>
+        </div>
+      </main>
+    </section>
+    <div id="app" class="app" hidden>
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="logo">C</span
+          ><span>Commerce<small>BACK OFFICE</small></span>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav id="nav"></nav>
+        <div class="sidebar-foot">
+          <span class="live-dot"></span> Spring Boot · API 연결<span
+            class="version"
+            >TEAM 01 / DEMO</span
+          >
+        </div>
+      </aside>
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <button
+              id="menu-toggle"
+              class="icon-btn mobile"
+              aria-label="메뉴 열기"
+            >
+              ☰</button
+            ><span class="muted">워크스페이스</span
+            ><span class="crumb"> / </span
+            ><strong id="crumb">관리자 관리</strong>
+          </div>
+          <div class="user-area">
+            <span class="avatar" id="avatar">A</span>
+            <div class="user-text">
+              <strong id="user-name">관리자</strong
+              ><small id="user-role"></small>
+            </div>
+            <button id="logout" class="btn ghost">로그아웃</button>
+          </div>
+        </header>
+        <div id="main" class="content" aria-live="polite"></div>
+      </main>
+    </div>
+    <dialog id="dialog">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">COMMERCE BACK OFFICE</div>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button
+          type="button"
+          id="close-dialog"
+          class="icon-btn"
+          aria-label="닫기"
+        >
+          ×
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>
+
