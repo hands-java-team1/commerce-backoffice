@@ -33,6 +33,7 @@ const routes = {
   customers: ["♧", "고객 관리"],
   products: ["□", "상품 관리"],
   orders: ["▤", "주문 관리"],
+  reviews: ["★", "리뷰 관리"],
   profile: ["◉", "내 프로필"],
 };
 const cfg = {
@@ -130,6 +131,25 @@ const cfg = {
       ["createdAt", "주문일"],
     ],
   },
+  reviews: {
+    title: "리뷰 관리",
+    desc: "주문에 연결된 고객 리뷰를 조회하고 삭제합니다.",
+    id: "id",
+    sort: [
+      ["createdAt", "등록일"],
+      ["rating", "평점"],
+      ["id", "리뷰 ID"],
+    ],
+    cols: [
+      ["id", "ID"],
+      ["orderNumber", "주문번호"],
+      ["customerName", "고객명"],
+      ["productName", "상품명"],
+      ["rating", "평점"],
+      ["content", "리뷰 내용"],
+      ["createdAt", "등록일"],
+    ],
+  },
 };
 let me = null,
   current = "admins",
@@ -222,6 +242,10 @@ async function api(path, method = "GET", body, query) {
       "서버에 연결할 수 없습니다. Spring Boot 실행 상태를 확인하세요.",
     );
   }
+  const reviewDetail = /^\/reviews\/\d+$/.test(path);
+  if (reviewDetail && method === "DELETE" && response.status === 204) {
+    return null;
+  }
   const envelope = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && me) {
@@ -231,6 +255,13 @@ async function api(path, method = "GET", body, query) {
     const error = new Error(responseMessage(envelope, response.status));
     error.status = response.status;
     throw error;
+  }
+  if (method === "GET" && (path === "/reviews" || reviewDetail)) {
+    const valid = reviewDetail
+      ? typeof envelope?.content === "string"
+      : Array.isArray(envelope?.content);
+    if (!valid) throw new Error("리뷰 API 응답 형식을 확인하세요.");
+    return envelope;
   }
   if (
     !envelope ||
@@ -436,6 +467,7 @@ function fmt(k, v) {
   if (v === null || v === undefined || v === "") return "—";
   if (k === "price" || k === "totalPrice")
     return Number(v).toLocaleString("ko-KR") + "원";
+  if (k === "rating") return Number(v).toLocaleString("ko-KR") + "점";
   if (k === "createdAt" || k === "approvedAt")
     return String(v).replace("T", " ").slice(0, 16);
   if (k === "stock" || k === "orderQuantity" || k === "totalOrders")
@@ -459,7 +491,7 @@ function cell(k, v) {
     return el("span", { class: "order-number", title: v || "" }, fmt(k, v));
   return document.createTextNode(fmt(k, v));
 }
-function table(key, rows, actions = true) {
+function table(key, rows, refresh) {
   const c = cfg[key];
   if (!rows.length)
     return el(
@@ -467,13 +499,15 @@ function table(key, rows, actions = true) {
       { class: "empty" },
       "조회된 데이터가 없습니다.",
       el("br"),
-      "검색 조건을 변경하거나 새 데이터를 등록하세요.",
+      c.create
+        ? "검색 조건을 변경하거나 새 데이터를 등록하세요."
+        : "검색 조건을 변경해 다시 조회하세요.",
     );
   const head = el(
     "tr",
     {},
     ...c.cols.map(([, t]) => el("th", {}, t)),
-    actions ? el("th", {}, "관리") : null,
+    el("th", {}, "관리"),
   );
   const body = rows.map((r) =>
     el(
@@ -483,16 +517,16 @@ function table(key, rows, actions = true) {
         el(
           "td",
           { class: ["id", "orderId"].includes(k) ? "id-cell" : "" },
-          cell(k, r[k]),
+          k === "content"
+            ? el("span", { class: "review-preview" }, fmt(k, r[k]))
+            : cell(k, r[k]),
         ),
       ),
-      actions
-        ? el(
-            "td",
-            {},
-            button("상세 보기", () => openDetail(key, r[c.id]), "small"),
-          )
-        : null,
+      el(
+        "td",
+        {},
+        button("상세 보기", () => openDetail(key, r[c.id], refresh), "small"),
+      ),
     ),
   );
   return el(
@@ -514,12 +548,13 @@ function unwrap(key, d) {
 }
 function queryFor(key, f) {
   const q = { ...f };
-  if (key === "products") {
-    const mode = q.mode;
+  const exclusive = {
+    products: ["name", "category", "status"],
+    reviews: ["customerName", "productName", "rating"],
+  }[key];
+  if (exclusive) {
+    for (const field of exclusive) if (q.mode !== field) delete q[field];
     delete q.mode;
-    if (mode !== "name") delete q.name;
-    if (mode !== "category") delete q.category;
-    if (mode !== "status") delete q.status;
   }
   return q;
 }
@@ -531,10 +566,12 @@ function list(key) {
     size: 10,
     sortBy: c.sort[0][0],
     direction: key === "customers" ? "asc" : "desc",
-    status: "",
-    ...(key === "products"
-      ? { name: "", category: "", mode: "name" }
-      : { keyword: "" }),
+    ...(key === "reviews"
+      ? { mode: "customerName" }
+      : {
+          status: "",
+          ...(key === "products" ? { mode: "name" } : { keyword: "" }),
+        }),
     ...(key === "admins" ? { role: "" } : {}),
   };
   const body = el("div"),
@@ -557,13 +594,17 @@ function list(key) {
     },
   ]);
   search.classList.add("search");
-  const status = field([
-    "status",
-    "상태",
-    "select",
-    [["", "전체"], ...choice(c.status)],
-    { required: false },
-  ]);
+  const status = c.status
+    ? field([
+        "status",
+        "상태",
+        "select",
+        [["", "전체"], ...choice(c.status)],
+        {
+          required: false,
+        },
+      ])
+    : null;
   const sort = field(["sortBy", "정렬 기준", "select", c.sort], f.sortBy),
     direction = field(
       [
@@ -593,32 +634,63 @@ function list(key) {
       10,
     );
   size.classList.add("compact");
-  const mode =
-    key === "products"
-      ? field(
-          [
-            "mode",
-            "검색 방식",
-            "select",
-            [
-              ["name", "상품명"],
-              ["category", "카테고리"],
-              ["status", "상태"],
-            ],
-          ],
-          "name",
-        )
-      : null;
-  const cat =
-    key === "products"
-      ? field([
+  const modes = {
+    products: () => [
+      ["name", "상품명", search],
+      [
+        "category",
+        "카테고리",
+        field([
           "category",
           "카테고리",
           "select",
           [["", "전체"], ...choice(categories)],
           { required: false },
-        ])
-      : null;
+        ]),
+      ],
+      ["status", "상태", status],
+    ],
+    reviews: () => [
+      [
+        "customerName",
+        "고객명",
+        field(["customerName", "고객명", "search", [], { required: false }]),
+      ],
+      [
+        "productName",
+        "상품명",
+        field(["productName", "상품명", "search", [], { required: false }]),
+      ],
+      [
+        "rating",
+        "평점",
+        field([
+          "rating",
+          "평점",
+          "select",
+          [
+            ["", "전체"],
+            ...[5, 4, 3, 2, 1].map((rating) => [rating, fmt("rating", rating)]),
+          ],
+          { required: false },
+        ]),
+      ],
+    ],
+  }[key]?.();
+  const mode = modes
+    ? field(
+        [
+          "mode",
+          "검색 방식",
+          "select",
+          modes.map(([key, label]) => [key, label]),
+        ],
+        f.mode,
+      )
+    : null;
+  const lookup = modes
+    ? modes.map(([, , control]) => control)
+    : [search, status];
   const role =
     key === "admins"
       ? field([
@@ -630,15 +702,15 @@ function list(key) {
         ])
       : null;
   filters.append(
-    ...[mode, search, cat, status, role, sort, direction, size].filter(Boolean),
+    ...[mode, ...lookup, role, sort, direction, size].filter(Boolean),
     el("button", { type: "submit", class: "btn primary" }, "조회"),
     button("초기화", () => list(key)),
   );
   if (mode) {
     const sync = () => {
-      search.hidden = filters.elements.mode.value !== "name";
-      cat.hidden = filters.elements.mode.value !== "category";
-      status.hidden = filters.elements.mode.value !== "status";
+      for (const [field, , control] of modes) {
+        control.hidden = filters.elements.mode.value !== field;
+      }
     };
     mode.querySelector("select").addEventListener("change", sync);
     sync();
@@ -652,7 +724,7 @@ function list(key) {
     pageHead(
       c.title,
       c.desc,
-      button("+ " + c.create, () => create(key), "primary"),
+      c.create ? button("+ " + c.create, () => create(key), "primary") : null,
     ),
     panel(
       el("div", { class: "panel-title" }, el("h2", {}, "전체 목록"), count),
@@ -663,7 +735,13 @@ function list(key) {
             { class: "filter-note" },
             "현재 상품 API는 검색어·카테고리·상태 중 하나씩 조회합니다.",
           )
-        : null,
+        : key === "reviews"
+          ? el(
+              "div",
+              { class: "filter-note" },
+              "고객명, 상품명, 평점 중 한 가지 조건으로 조회합니다.",
+            )
+          : null,
       body,
     ),
   );
@@ -684,7 +762,7 @@ function list(key) {
       }
       count.textContent = "전체 " + Number(d.total).toLocaleString() + "건";
       body.replaceChildren(
-        table(key, d.rows),
+        table(key, d.rows, load),
         el(
           "div",
           { class: "pagination" },
@@ -863,6 +941,14 @@ const detailFields = {
   admins: [...cfg.admins.cols, ["approvedAt", "승인일"]],
   customers: cfg.customers.cols.filter(([k]) => k !== "id"),
   products: [...cfg.products.cols, ["adminEmail", "관리자 이메일"]],
+  reviews: [
+    ["customerName", "고객명"],
+    ["email", "고객 이메일"],
+    ["productName", "상품명"],
+    ["rating", "평점"],
+    ["createdAt", "등록일"],
+    ["content", "리뷰 내용"],
+  ],
   orders: [
     ...cfg.orders.cols,
     ["customerEmail", "고객 이메일"],
@@ -870,7 +956,7 @@ const detailFields = {
     ["adminRole", "관리자 역할"],
   ],
 };
-async function openDetail(key, id) {
+async function openDetail(key, id, refresh) {
   const token = epoch,
     request = ++detailSeq;
   modal(
@@ -960,6 +1046,14 @@ async function openDetail(key, id) {
         ),
         destructive("상품 삭제", "", "DELETE", {}),
       );
+    } else if (key === "reviews") {
+      actions.append(
+        button(
+          "리뷰 삭제",
+          () => confirmAction("리뷰 삭제", path, "DELETE", undefined, refresh),
+          "danger",
+        ),
+      );
     } else {
       const next = { PREPARING: "SHIPPING", SHIPPING: "DELIVERED" }[
         d.orderStatus
@@ -1009,7 +1103,12 @@ async function openDetail(key, id) {
         "dl",
         { class: "details" },
         ...detailFields[key].map(([k, t]) =>
-          el("div", {}, el("dt", {}, t), el("dd", {}, cell(k, d[k]))),
+          el(
+            "div",
+            k === "content" ? { class: "review-detail-content" } : {},
+            el("dt", {}, t),
+            el("dd", {}, cell(k, d[k])),
+          ),
         ),
       ),
       key === "customers"
@@ -1026,7 +1125,13 @@ async function openDetail(key, id) {
       modal("조회 실패", el("div", { class: "notice error" }, e.message));
   }
 }
-function confirmAction(title, path, method, body) {
+function confirmAction(
+  title,
+  path,
+  method,
+  body,
+  refresh = () => navigate(current),
+) {
   const err = el("div", { class: "inline-error", hidden: true });
   const submit = button(
     "확인",
@@ -1037,7 +1142,7 @@ function confirmAction(title, path, method, body) {
         await api(path, method, body);
         dialog.close();
         notify(title + " 완료");
-        navigate(current);
+        refresh();
       } catch (e) {
         err.textContent = e.message;
         err.hidden = false;

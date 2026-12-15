@@ -750,3 +750,18 @@ dialog::backdrop {
 .notice.error {
   white-space: pre-line;
 }
+
+.review-preview {
+  display: block;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details .review-detail-content {
+  grid-column: 1 / -1;
+}
+.review-detail-content dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
