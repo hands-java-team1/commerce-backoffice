@@ -6,6 +6,7 @@ import com.team1.commercebackoffice.auth.constant.SessionConst;
 import com.team1.commercebackoffice.auth.dto.AdminLoginRequest;
 import com.team1.commercebackoffice.auth.dto.AdminSignupRequest;
 import com.team1.commercebackoffice.auth.service.AuthService;
+import com.team1.commercebackoffice.common.response.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -25,28 +26,29 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/signup")
-    public ResponseEntity<AdminResponse> createAdmin(@Valid @RequestBody AdminSignupRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.createAdmin(request));
+    public ResponseEntity<ApiResponse<AdminResponse>> createAdmin(@Valid @RequestBody AdminSignupRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(HttpStatus.CREATED, authService.createAdmin(request)));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AdminResponse> login(@Valid @RequestBody AdminLoginRequest request,
-                                               HttpServletRequest httpRequest) {
+    public ResponseEntity<ApiResponse<AdminResponse>> login(@Valid @RequestBody AdminLoginRequest request,
+                                                            HttpServletRequest httpRequest) {
         Admin admin = authService.getLoginAdmin(request);
         HttpSession session = httpRequest.getSession(true);
         session.setMaxInactiveInterval(SessionConst.SESSION_TIMEOUT_SECONDS);
         session.setAttribute(SessionConst.ADMIN_ID, admin.getId());
         session.setAttribute(SessionConst.ADMIN_EMAIL, admin.getEmail());
         session.setAttribute(SessionConst.ADMIN_ROLE, admin.getRole());
-        return ResponseEntity.ok(AdminResponse.from(admin));
+        return ResponseEntity.ok(ApiResponse.success(AdminResponse.from(admin)));
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest httpRequest) {
+    public ResponseEntity<ApiResponse<Void>> logout(HttpServletRequest httpRequest) {
         HttpSession session = httpRequest.getSession(false);
         if (session != null) {
             session.invalidate();
         }
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "로그아웃되었습니다."));
     }
 }

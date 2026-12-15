@@ -52,9 +52,10 @@ Content-Type: application/json
 > {%
     client.test("회원가입 201 + PENDING", function () {
         client.assert(response.status === 201, "status=" + response.status);
-        client.assert(response.body.status === "PENDING", "status 필드=" + response.body.status);
+        client.assert(response.body.status === 201, "body.status=" + response.body.status);
+        client.assert(response.body.data.status === "PENDING", "data.status=" + response.body.data.status);
     });
-    client.global.set("adminId", response.body.id);
+    client.global.set("adminId", response.body.data.id);
 %}
 
 ### STEP 1-E1. 회원가입 실패 - 비밀번호 8자 미만 - 400
@@ -72,6 +73,9 @@ Content-Type: application/json
 > {%
     client.test("비밀번호 8자 미만 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data != null && response.body.data.password != null);
     });
 %}
 
@@ -90,6 +94,9 @@ Content-Type: application/json
 > {%
     client.test("전화번호 형식 오류 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data != null && response.body.data.phone != null);
     });
 %}
 
@@ -108,6 +115,9 @@ Content-Type: application/json
 > {%
     client.test("이메일 중복 409", function () {
         client.assert(response.status === 409);
+        client.assert(response.body.status === 409);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -124,6 +134,9 @@ Content-Type: application/json
 > {%
     client.test("PENDING 로그인 403", function () {
         client.assert(response.status === 403);
+        client.assert(response.body.status === 403);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -139,6 +152,9 @@ Content-Type: application/json
 > {%
     client.test("비밀번호 불일치 401", function () {
         client.assert(response.status === 401);
+        client.assert(response.body.status === 401);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -152,8 +168,9 @@ PUT http://localhost:8080/admins/{{adminId}}/approve
 > {%
     client.test("승인 200 + ACTIVE", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.status === "ACTIVE");
-        client.assert(response.body.approvedAt != null);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.status === "ACTIVE");
+        client.assert(response.body.data.approvedAt != null);
     });
 %}
 
@@ -163,6 +180,9 @@ PUT http://localhost:8080/admins/{{adminId}}/approve
 > {%
     client.test("재승인 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -179,6 +199,8 @@ Content-Type: application/json
 > {%
     client.test("로그인 200", function () {
         client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data != null);
     });
 %}
 
@@ -189,8 +211,9 @@ GET http://localhost:8080/admins
 > {%
     client.test("목록 200 + 페이징 필드", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.currentPage === 1);
-        client.assert(response.body.pageSize === 10);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.currentPage === 1);
+        client.assert(response.body.data.pageSize === 10);
     });
 %}
 
@@ -213,7 +236,8 @@ GET http://localhost:8080/admins/{{adminId}}
 > {%
     client.test("상세 200", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.id == client.global.get("adminId"));
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.id == client.global.get("adminId"));
     });
 %}
 
@@ -223,6 +247,9 @@ GET http://localhost:8080/admins/999999
 > {%
     client.test("미존재 404", function () {
         client.assert(response.status === 404);
+        client.assert(response.body.status === 404);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -240,6 +267,8 @@ Content-Type: application/json
 > {%
     client.test("정보 수정 200", function () {
         client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data != null);
     });
 %}
 
@@ -256,6 +285,9 @@ Content-Type: application/json
 > {%
     client.test("이메일 중복 409", function () {
         client.assert(response.status === 409);
+        client.assert(response.body.status === 409);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -270,7 +302,8 @@ Content-Type: application/json
 > {%
     client.test("역할 변경 200", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.role === "CS");
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.role === "CS");
     });
 %}
 
@@ -284,7 +317,9 @@ Content-Type: application/json
 
 > {%
     client.test("상태 변경 200", function () {
-        client.assert(response.body.status === "SUSPENDED");
+        client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.status === "SUSPENDED");
     });
 %}
 
@@ -310,7 +345,7 @@ Content-Type: application/json
 }
 
 > {%
-    client.global.set("rejectId", response.body.id);
+    client.global.set("rejectId", response.body.data.id);
 %}
 
 ### STEP 10-1. 가입 거부 - 사유 누락 - 400
@@ -323,6 +358,9 @@ Content-Type: application/json
 > {%
     client.test("거부 사유 누락 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data != null && response.body.data.rejectReason != null);
     });
 %}
 
@@ -337,6 +375,9 @@ Content-Type: application/json
 > {%
     client.test("거부 사유 공백 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data != null && response.body.data.rejectReason != null);
     });
 %}
 
@@ -351,7 +392,8 @@ Content-Type: application/json
 > {%
     client.test("거부 200 + REJECTED", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.status === "REJECTED");
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.status === "REJECTED");
     });
 %}
 
@@ -367,6 +409,9 @@ Content-Type: application/json
 > {%
     client.test("REJECTED 로그인 403", function () {
         client.assert(response.status === 403);
+        client.assert(response.body.status === 403);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -381,16 +426,21 @@ Content-Type: application/json
 > {%
     client.test("재거부 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
 ### ---------------------------------------------------------------------
-### STEP 11. 삭제 (논리 삭제: deletedAt 기록 + INACTIVE) - 204
+### STEP 11. 삭제 (논리 삭제: deletedAt 기록 + INACTIVE) - 200
 DELETE http://localhost:8080/admins/{{rejectId}}
 
 > {%
-    client.test("삭제 204", function () {
-        client.assert(response.status === 204);
+    client.test("삭제 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -400,16 +450,21 @@ GET http://localhost:8080/admins/{{rejectId}}
 > {%
     client.test("삭제 후 조회 404", function () {
         client.assert(response.status === 404);
+        client.assert(response.body.status === 404);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
 ### ---------------------------------------------------------------------
-### STEP 12. 로그아웃 (세션 무효화) - 204
+### STEP 12. 로그아웃 (세션 무효화) - 200
 POST http://localhost:8080/admins/logout
 
 > {%
-    client.test("로그아웃 204", function () {
-        client.assert(response.status === 204);
+    client.test("로그아웃 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -419,6 +474,9 @@ GET http://localhost:8080/admins
 > {%
     client.test("로그아웃 후 401", function () {
         client.assert(response.status === 401);
+        client.assert(response.body.status === 401);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -440,6 +498,8 @@ Content-Type: application/json
 > {%
     client.test("테스트 관리자 로그인 200", function () {
         client.assert(response.status === 200, "status=" + response.status);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data != null);
     });
 %}
 
@@ -449,8 +509,9 @@ GET http://localhost:8080/admins/me
 > {%
     client.test("내 프로필 조회 200", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.email === "test-" + client.global.get("suffix") + "@example.com");
-        client.assert(response.body.password === undefined, "password 노출 금지");
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.email === "test-" + client.global.get("suffix") + "@example.com");
+        client.assert(response.body.data.password === undefined, "password 노출 금지");
     });
 %}
 
@@ -467,8 +528,9 @@ Content-Type: application/json
 > {%
     client.test("본인 이메일 유지 200", function () {
         client.assert(response.status === 200);
-        client.assert(response.body.name === "내프로필수정");
-        client.assert(response.body.phoneNumber === "010-7777-6666");
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data.name === "내프로필수정");
+        client.assert(response.body.data.phoneNumber === "010-7777-6666");
     });
 %}
 
@@ -485,6 +547,9 @@ Content-Type: application/json
 > {%
     client.test("이메일 중복 409", function () {
         client.assert(response.status === 409);
+        client.assert(response.body.status === 409);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -500,6 +565,9 @@ Content-Type: application/json
 > {%
     client.test("현재 비밀번호 불일치 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -515,6 +583,9 @@ Content-Type: application/json
 > {%
     client.test("동일 비밀번호 400", function () {
         client.assert(response.status === 400);
+        client.assert(response.body.status === 400);
+        client.assert(response.body.message != null);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -530,15 +601,19 @@ Content-Type: application/json
 > {%
     client.test("비밀번호 변경 200", function () {
         client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data === null);
     });
 %}
 
-### STEP 14-1. 로그아웃 - 204
+### STEP 14-1. 로그아웃 - 200
 POST http://localhost:8080/admins/logout
 
 > {%
-    client.test("로그아웃 204", function () {
-        client.assert(response.status === 204);
+    client.test("로그아웃 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data === null);
     });
 %}
 
@@ -554,5 +629,7 @@ Content-Type: application/json
 > {%
     client.test("새 비밀번호 로그인 200", function () {
         client.assert(response.status === 200);
+        client.assert(response.body.status === 200);
+        client.assert(response.body.data != null);
     });
 %}
