@@ -133,8 +133,9 @@ const cfg = {
   },
   reviews: {
     title: "리뷰 관리",
-    desc: "주문에 연결된 고객 리뷰를 조회하고 삭제합니다.",
+    desc: "주문에 연결된 고객 리뷰를 등록하고 조회·삭제합니다.",
     id: "id",
+    create: "리뷰 등록",
     sort: [
       ["createdAt", "등록일"],
       ["rating", "평점"],
@@ -255,6 +256,12 @@ async function api(path, method = "GET", body, query) {
     const error = new Error(responseMessage(envelope, response.status));
     error.status = response.status;
     throw error;
+  }
+  if (method === "PUT" && path === "/reviews") {
+    if (response.status !== 201 || !Number.isInteger(envelope?.id)) {
+      throw new Error("리뷰 등록 응답 형식을 확인하세요.");
+    }
+    return envelope;
   }
   if (method === "GET" && (path === "/reviews" || reviewDetail)) {
     const valid = reviewDetail
@@ -842,7 +849,68 @@ function operationForm(
     }),
   );
 }
+async function createReview() {
+  const specs = [
+    [
+      "orderId",
+      "주문 ID",
+      "number",
+      [],
+      { min: 1, step: 1, list: "review-order-options" },
+    ],
+    ["rating", "평점", "number", [], { min: 1, max: 5, step: 1 }],
+    ["content", "리뷰 내용", "textarea"],
+  ];
+  const form = makeForm(specs, {}, "리뷰 등록", async (data) => {
+    if (!data.content) throw new Error("리뷰 내용을 입력하세요.");
+    await api("/reviews", "PUT", data);
+    dialog.close();
+    notify("리뷰가 등록되었습니다.");
+    navigate("reviews");
+  });
+  const guide = "주문 관리에서 주문 ID를 확인하거나 입력란에 직접 입력하세요.";
+  const preview = el("p", { class: "notice" }, guide);
+  modal("리뷰 등록", preview, form);
+  let orders;
+  try {
+    const page = await api("/orders", "GET", undefined, { page: 1, size: 50 });
+    orders = unwrap("orders", page).rows;
+  } catch {
+    return;
+  }
+  if (!dialog.open || !$("dialog-body").contains(form) || !orders.length)
+    return;
+  const orderInput = form.elements.orderId;
+  form.append(
+    el(
+      "datalist",
+      { id: "review-order-options" },
+      ...orders.map((order) =>
+        el(
+          "option",
+          { value: order.orderId },
+          order.customerName + " · " + order.productName,
+        ),
+      ),
+    ),
+  );
+  const updatePreview = () => {
+    const selected = orders.find(
+      (order) => String(order.orderId) === orderInput.value,
+    );
+    preview.textContent = selected
+      ? selected.customerName +
+        " · " +
+        selected.productName +
+        " · " +
+        selected.orderNumber
+      : guide;
+  };
+  orderInput.addEventListener("input", updatePreview);
+  updatePreview();
+}
 async function create(key) {
+  if (key === "reviews") return createReview();
   if (key === "admins")
     return operationForm(
       "관리자 가입 신청",
